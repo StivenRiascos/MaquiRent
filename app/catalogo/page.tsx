@@ -1,103 +1,119 @@
-'use client'
+'use client';
 
-import { useState, useMemo } from 'react'
-import { useSearchParams } from 'next/navigation'
-import { Search, SlidersHorizontal, X, MapPin } from 'lucide-react'
-import { Header } from '@/components/layout/header'
-import { Footer } from '@/components/layout/footer'
-import { BottomNav } from '@/components/layout/bottom-nav'
-import { MachineryCard } from '@/components/machinery/machinery-card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Badge } from '@/components/ui/badge'
+import { useState, useMemo, Suspense } from 'react';
+import { useSearchParams } from 'next/navigation';
+import { Search, SlidersHorizontal, X, MapPin } from 'lucide-react';
+import { Header } from '@/components/layout/header';
+import { Footer } from '@/components/layout/footer';
+import { BottomNav } from '@/components/layout/bottom-nav';
+import { MachineryCard } from '@/components/machinery/machinery-card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from '@/components/ui/select';
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from '@/components/ui/sheet'
-import { mockMachinery } from '@/lib/mock-data'
-import { PUTUMAYO_MUNICIPALITIES, MACHINERY_CATEGORIES } from '@/lib/types'
+} from '@/components/ui/sheet';
+import { mockMachinery } from '@/lib/mock-data';
+import { PUTUMAYO_MUNICIPALITIES, MACHINERY_CATEGORIES } from '@/lib/types';
 
-export default function CatalogPage() {
-  const searchParams = useSearchParams()
-  const [searchQuery, setSearchQuery] = useState('')
-  const [selectedCategory, setSelectedCategory] = useState(searchParams.get('categoria') || '')
-  const [selectedMunicipality, setSelectedMunicipality] = useState(searchParams.get('municipio') || '')
-  const [selectedStatus, setSelectedStatus] = useState('disponible')
-  const [sortBy, setSortBy] = useState('recent')
-  const [isFilterOpen, setIsFilterOpen] = useState(false)
+function CatalogContent() {
+  const searchParams = useSearchParams();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState(
+    searchParams.get('categoria') || '',
+  );
+  const [selectedMunicipality, setSelectedMunicipality] = useState(
+    searchParams.get('municipio') || '',
+  );
+  const [selectedStatus, setSelectedStatus] = useState('disponible');
+  const [sortBy, setSortBy] = useState('recent');
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
 
   // Filter machinery
   const filteredMachinery = useMemo(() => {
-    let result = [...mockMachinery]
+    let result = [...mockMachinery];
 
     // Search query
     if (searchQuery) {
-      const query = searchQuery.toLowerCase()
+      const query = searchQuery.toLowerCase();
       result = result.filter(
         (m) =>
           m.title.toLowerCase().includes(query) ||
           m.brand.toLowerCase().includes(query) ||
           m.model.toLowerCase().includes(query) ||
-          m.description.toLowerCase().includes(query)
-      )
+          m.description.toLowerCase().includes(query),
+      );
     }
 
     // Category filter
     if (selectedCategory) {
       const categoryValue = MACHINERY_CATEGORIES.find(
-        (c) => c.label.toLowerCase() === selectedCategory.toLowerCase()
-      )?.value
+        (c) => c.label.toLowerCase() === selectedCategory.toLowerCase(),
+      )?.value;
       if (categoryValue) {
-        result = result.filter((m) => m.category === categoryValue)
+        result = result.filter((m) => m.category === categoryValue);
       }
     }
 
     // Municipality filter
     if (selectedMunicipality) {
-      result = result.filter((m) => m.location.municipality === selectedMunicipality)
+      result = result.filter(
+        (m) => m.location.municipality === selectedMunicipality,
+      );
     }
 
     // Status filter
     if (selectedStatus && selectedStatus !== 'all') {
-      result = result.filter((m) => m.status === selectedStatus)
+      result = result.filter((m) => m.status === selectedStatus);
     }
 
     // Sorting
     switch (sortBy) {
       case 'price-low':
-        result.sort((a, b) => a.pricePerDay - b.pricePerDay)
-        break
+        result.sort((a, b) => a.pricePerDay - b.pricePerDay);
+        break;
       case 'price-high':
-        result.sort((a, b) => b.pricePerDay - a.pricePerDay)
-        break
+        result.sort((a, b) => b.pricePerDay - a.pricePerDay);
+        break;
       case 'rating':
-        result.sort((a, b) => b.rating - a.rating)
-        break
+        result.sort((a, b) => b.rating - a.rating);
+        break;
       default:
-        result.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+        result.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
     }
 
-    return result
-  }, [searchQuery, selectedCategory, selectedMunicipality, selectedStatus, sortBy])
+    return result;
+  }, [
+    searchQuery,
+    selectedCategory,
+    selectedMunicipality,
+    selectedStatus,
+    sortBy,
+  ]);
 
-  const activeFiltersCount = [selectedCategory, selectedMunicipality, selectedStatus !== 'disponible' ? selectedStatus : ''].filter(Boolean).length
+  const activeFiltersCount = [
+    selectedCategory,
+    selectedMunicipality,
+    selectedStatus !== 'disponible' ? selectedStatus : '',
+  ].filter(Boolean).length;
 
   const clearFilters = () => {
-    setSelectedCategory('')
-    setSelectedMunicipality('')
-    setSelectedStatus('disponible')
-    setSearchQuery('')
-  }
+    setSelectedCategory('');
+    setSelectedMunicipality('');
+    setSelectedStatus('disponible');
+    setSearchQuery('');
+  };
 
   const FilterContent = () => (
     <div className="space-y-6">
@@ -122,7 +138,10 @@ export default function CatalogPage() {
       {/* Municipality */}
       <div className="space-y-2">
         <label className="text-sm font-medium text-foreground">Ubicacion</label>
-        <Select value={selectedMunicipality} onValueChange={setSelectedMunicipality}>
+        <Select
+          value={selectedMunicipality}
+          onValueChange={setSelectedMunicipality}
+        >
           <SelectTrigger>
             <SelectValue placeholder="Todos los municipios" />
           </SelectTrigger>
@@ -159,7 +178,7 @@ export default function CatalogPage() {
         </Button>
       )}
     </div>
-  )
+  );
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -184,7 +203,11 @@ export default function CatalogPage() {
               {/* Filter Button - Mobile */}
               <Sheet open={isFilterOpen} onOpenChange={setIsFilterOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="outline" size="icon" className="relative md:hidden">
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="relative md:hidden"
+                  >
                     <SlidersHorizontal className="h-4 w-4" />
                     {activeFiltersCount > 0 && (
                       <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">
@@ -248,7 +271,9 @@ export default function CatalogPage() {
             {/* Sidebar Filters - Desktop */}
             <aside className="hidden w-64 shrink-0 md:block">
               <div className="sticky top-36">
-                <h2 className="mb-4 text-lg font-semibold text-foreground">Filtros</h2>
+                <h2 className="mb-4 text-lg font-semibold text-foreground">
+                  Filtros
+                </h2>
                 <FilterContent />
               </div>
             </aside>
@@ -305,5 +330,5 @@ export default function CatalogPage() {
       <Footer />
       <BottomNav />
     </div>
-  )
+  );
 }
