@@ -27,6 +27,7 @@ import {
 import { mockMachinery } from '@/lib/mock-data';
 import { PUTUMAYO_MUNICIPALITIES, MACHINERY_CATEGORIES } from '@/lib/types';
 
+// 1. Tu componente interno con toda la lógica
 function CatalogContent() {
   const searchParams = useSearchParams();
   const [searchQuery, setSearchQuery] = useState('');
@@ -330,5 +331,20 @@ function CatalogContent() {
       <Footer />
       <BottomNav />
     </div>
+  );
+}
+
+// 2. ¡LA MAGIA ESTÁ AQUÍ! Exportación por defecto con Suspense
+export default function CatalogoPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center">
+          Cargando catálogo...
+        </div>
+      }
+    >
+      <CatalogContent />
+    </Suspense>
   );
 }

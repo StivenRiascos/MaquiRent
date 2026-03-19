@@ -1,63 +1,75 @@
-'use client'
+'use client';
 
-import { useState } from 'react'
-import Link from 'next/link'
-import { useRouter, useSearchParams } from 'next/navigation'
-import { Eye, EyeOff, UserPlus, ArrowLeft, Truck, HardHat } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { useState, Suspense } from 'react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Eye, EyeOff, UserPlus, ArrowLeft, Truck, HardHat } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
-import { useAuth } from '@/lib/auth-context'
-import { PUTUMAYO_MUNICIPALITIES, type UserRole } from '@/lib/types'
+} from '@/components/ui/select';
+import { useAuth } from '@/lib/auth-context';
+import { PUTUMAYO_MUNICIPALITIES, type UserRole } from '@/lib/types';
 
-export default function RegisterPage() {
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const { register, isLoading } = useAuth()
-  const [showPassword, setShowPassword] = useState(false)
-  const [error, setError] = useState('')
-  const [step, setStep] = useState(1)
+// 1. Movemos toda la lógica del formulario a este componente interno
+function RegisterFormContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { register, isLoading } = useAuth();
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [step, setStep] = useState(1);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
     password: '',
     confirmPassword: '',
-    role: (searchParams.get('tipo') as UserRole) || '' as UserRole,
+    role: (searchParams.get('tipo') as UserRole) || ('' as UserRole),
     location: '',
-  })
+  });
 
   const handleRoleSelect = (role: UserRole) => {
-    setFormData({ ...formData, role })
-    setStep(2)
-  }
+    setFormData({ ...formData, role });
+    setStep(2);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError('')
+    e.preventDefault();
+    setError('');
 
     // Validation
-    if (!formData.name || !formData.email || !formData.phone || !formData.password) {
-      setError('Por favor completa todos los campos obligatorios')
-      return
+    if (
+      !formData.name ||
+      !formData.email ||
+      !formData.phone ||
+      !formData.password
+    ) {
+      setError('Por favor completa todos los campos obligatorios');
+      return;
     }
 
     if (formData.password.length < 6) {
-      setError('La contrasena debe tener al menos 6 caracteres')
-      return
+      setError('La contrasena debe tener al menos 6 caracteres');
+      return;
     }
 
     if (formData.password !== formData.confirmPassword) {
-      setError('Las contrasenas no coinciden')
-      return
+      setError('Las contrasenas no coinciden');
+      return;
     }
 
     const success = await register({
@@ -67,21 +79,25 @@ export default function RegisterPage() {
       password: formData.password,
       role: formData.role,
       location: formData.location,
-    })
+    });
 
     if (success) {
-      router.push('/dashboard')
+      router.push('/dashboard');
     } else {
-      setError('Error al crear la cuenta. Intenta de nuevo.')
+      setError('Error al crear la cuenta. Intenta de nuevo.');
     }
-  }
+  };
 
   return (
-    <div className="flex min-h-screen flex-col bg-muted">
+    <>
       {/* Header */}
       <header className="border-b border-border bg-background">
         <div className="container flex h-14 items-center px-4">
-          <Button variant="ghost" size="sm" onClick={() => step === 1 ? router.push('/') : setStep(1)}>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => (step === 1 ? router.push('/') : setStep(1))}
+          >
             <ArrowLeft className="mr-2 h-4 w-4" />
             {step === 1 ? 'Volver' : 'Cambiar tipo'}
           </Button>
@@ -93,14 +109,15 @@ export default function RegisterPage() {
         <Card className="w-full max-w-md">
           <CardHeader className="text-center">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-primary">
-              <span className="text-2xl font-bold text-primary-foreground">M</span>
+              <span className="text-2xl font-bold text-primary-foreground">
+                M
+              </span>
             </div>
             <CardTitle className="text-2xl">Crear cuenta</CardTitle>
             <CardDescription>
-              {step === 1 
+              {step === 1
                 ? 'Selecciona tu tipo de cuenta'
-                : `Registro como ${formData.role === 'propietario' ? 'Propietario' : 'Contratista'}`
-              }
+                : `Registro como ${formData.role === 'propietario' ? 'Propietario' : 'Contratista'}`}
             </CardDescription>
           </CardHeader>
 
@@ -116,7 +133,9 @@ export default function RegisterPage() {
                     <Truck className="h-6 w-6" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground">Soy Propietario</h3>
+                    <h3 className="font-semibold text-foreground">
+                      Soy Propietario
+                    </h3>
                     <p className="text-sm text-muted-foreground">
                       Tengo maquinaria y quiero alquilarla
                     </p>
@@ -131,7 +150,9 @@ export default function RegisterPage() {
                     <HardHat className="h-6 w-6" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground">Soy Contratista</h3>
+                    <h3 className="font-semibold text-foreground">
+                      Soy Contratista
+                    </h3>
                     <p className="text-sm text-muted-foreground">
                       Busco maquinaria para mis proyectos
                     </p>
@@ -140,7 +161,10 @@ export default function RegisterPage() {
 
                 <p className="text-center text-sm text-muted-foreground">
                   Ya tienes cuenta?{' '}
-                  <Link href="/login" className="font-medium text-primary hover:underline">
+                  <Link
+                    href="/login"
+                    className="font-medium text-primary hover:underline"
+                  >
                     Ingresa aqui
                   </Link>
                 </p>
@@ -164,7 +188,9 @@ export default function RegisterPage() {
                     id="name"
                     placeholder="Tu nombre"
                     value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, name: e.target.value })
+                    }
                     disabled={isLoading}
                   />
                 </div>
@@ -177,7 +203,9 @@ export default function RegisterPage() {
                     type="email"
                     placeholder="tu@email.com"
                     value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, email: e.target.value })
+                    }
                     disabled={isLoading}
                   />
                 </div>
@@ -190,7 +218,9 @@ export default function RegisterPage() {
                     type="tel"
                     placeholder="+57 312 456 7890"
                     value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({ ...formData, phone: e.target.value })
+                    }
                     disabled={isLoading}
                   />
                 </div>
@@ -198,9 +228,11 @@ export default function RegisterPage() {
                 {/* Location */}
                 <div className="space-y-2">
                   <Label htmlFor="location">Ubicacion</Label>
-                  <Select 
-                    value={formData.location} 
-                    onValueChange={(value) => setFormData({ ...formData, location: value })}
+                  <Select
+                    value={formData.location}
+                    onValueChange={(value) =>
+                      setFormData({ ...formData, location: value })
+                    }
                   >
                     <SelectTrigger>
                       <SelectValue placeholder="Selecciona tu municipio" />
@@ -224,7 +256,9 @@ export default function RegisterPage() {
                       type={showPassword ? 'text' : 'password'}
                       placeholder="Minimo 6 caracteres"
                       value={formData.password}
-                      onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                      onChange={(e) =>
+                        setFormData({ ...formData, password: e.target.value })
+                      }
                       disabled={isLoading}
                       className="pr-10"
                     />
@@ -246,19 +280,31 @@ export default function RegisterPage() {
 
                 {/* Confirm Password */}
                 <div className="space-y-2">
-                  <Label htmlFor="confirmPassword">Confirmar contrasena *</Label>
+                  <Label htmlFor="confirmPassword">
+                    Confirmar contrasena *
+                  </Label>
                   <Input
                     id="confirmPassword"
                     type="password"
                     placeholder="Repite tu contrasena"
                     value={formData.confirmPassword}
-                    onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        confirmPassword: e.target.value,
+                      })
+                    }
                     disabled={isLoading}
                   />
                 </div>
 
                 {/* Submit */}
-                <Button type="submit" className="w-full" size="lg" disabled={isLoading}>
+                <Button
+                  type="submit"
+                  className="w-full"
+                  size="lg"
+                  disabled={isLoading}
+                >
                   {isLoading ? (
                     <span className="flex items-center gap-2">
                       <span className="h-4 w-4 animate-spin rounded-full border-2 border-primary-foreground border-t-transparent" />
@@ -275,11 +321,17 @@ export default function RegisterPage() {
                 {/* Terms */}
                 <p className="text-center text-xs text-muted-foreground">
                   Al crear una cuenta, aceptas nuestros{' '}
-                  <Link href="/terminos" className="text-primary hover:underline">
+                  <Link
+                    href="/terminos"
+                    className="text-primary hover:underline"
+                  >
                     Terminos y Condiciones
-                  </Link>
-                  {' '}y{' '}
-                  <Link href="/privacidad" className="text-primary hover:underline">
+                  </Link>{' '}
+                  y{' '}
+                  <Link
+                    href="/privacidad"
+                    className="text-primary hover:underline"
+                  >
                     Politica de Privacidad
                   </Link>
                 </p>
@@ -288,6 +340,26 @@ export default function RegisterPage() {
           </CardContent>
         </Card>
       </main>
+    </>
+  );
+}
+
+// 2. Este es el componente principal que se exporta y envuelve todo en Suspense
+export default function RegisterPage() {
+  return (
+    <div className="flex min-h-screen flex-col bg-muted">
+      <Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center">
+            <div className="text-center">
+              <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent mx-auto" />
+              <p className="mt-4 text-muted-foreground">Cargando...</p>
+            </div>
+          </div>
+        }
+      >
+        <RegisterFormContent />
+      </Suspense>
     </div>
-  )
+  );
 }

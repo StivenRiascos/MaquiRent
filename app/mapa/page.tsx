@@ -1,30 +1,30 @@
-'use client'
+'use client';
 
-import { useState, useEffect } from 'react'
-import Link from 'next/link'
-import dynamic from 'next/dynamic'
-import { List, Map as MapIcon, X, MapPin, Star } from 'lucide-react'
-import { Header } from '@/components/layout/header'
-import { BottomNav } from '@/components/layout/bottom-nav'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { Card, CardContent } from '@/components/ui/card'
+import { useState } from 'react';
+import Link from 'next/link';
+import dynamic from 'next/dynamic';
+import { List, Map as MapIcon, MapPin, Star } from 'lucide-react';
+import { Header } from '@/components/layout/header';
+import { BottomNav } from '@/components/layout/bottom-nav';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Card, CardContent } from '@/components/ui/card';
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
+} from '@/components/ui/select';
 import {
   Sheet,
   SheetContent,
   SheetHeader,
   SheetTitle,
-} from '@/components/ui/sheet'
-import { mockMachinery, formatPrice, getStatusColor } from '@/lib/mock-data'
-import { MACHINERY_CATEGORIES } from '@/lib/types'
-import type { Machinery } from '@/lib/types'
+} from '@/components/ui/sheet';
+import { mockMachinery, formatPrice, getStatusColor } from '@/lib/mock-data';
+import { MACHINERY_CATEGORIES } from '@/lib/types';
+import type { Machinery } from '@/lib/types';
 
 // Dynamically import the map component to avoid SSR issues
 const MapComponent = dynamic(() => import('@/components/map/leaflet-map'), {
@@ -37,36 +37,38 @@ const MapComponent = dynamic(() => import('@/components/map/leaflet-map'), {
       </div>
     </div>
   ),
-})
+});
 
 export default function MapPage() {
-  const [viewMode, setViewMode] = useState<'map' | 'list'>('map')
-  const [selectedCategory, setSelectedCategory] = useState('')
-  const [selectedMachinery, setSelectedMachinery] = useState<Machinery | null>(null)
-  const [isSheetOpen, setIsSheetOpen] = useState(false)
+  const [viewMode, setViewMode] = useState<'map' | 'list'>('map');
+  const [selectedCategory, setSelectedCategory] = useState('');
+  const [selectedMachinery, setSelectedMachinery] = useState<Machinery | null>(
+    null,
+  );
+  const [isSheetOpen, setIsSheetOpen] = useState(false);
 
   // Filter available machinery
   const machinery = mockMachinery.filter((m) => {
-    if (m.status !== 'disponible') return false
+    if (m.status !== 'disponible') return false;
     if (selectedCategory && selectedCategory !== 'all') {
       const categoryValue = MACHINERY_CATEGORIES.find(
-        (c) => c.label === selectedCategory
-      )?.value
-      if (categoryValue && m.category !== categoryValue) return false
+        (c) => c.label === selectedCategory,
+      )?.value;
+      if (categoryValue && m.category !== categoryValue) return false;
     }
-    return true
-  })
+    return true;
+  });
 
   const handleMarkerClick = (item: Machinery) => {
-    setSelectedMachinery(item)
-    setIsSheetOpen(true)
-  }
+    setSelectedMachinery(item);
+    setIsSheetOpen(true);
+  };
 
   const statusLabels: Record<string, string> = {
     disponible: 'Disponible',
     alquilada: 'Alquilada',
     mantenimiento: 'Mantenimiento',
-  }
+  };
 
   return (
     <div className="flex h-screen flex-col">
@@ -118,8 +120,8 @@ export default function MapPage() {
       <main className="flex-1 overflow-hidden pb-16 md:pb-0">
         {viewMode === 'map' ? (
           <div className="relative h-full">
-            <MapComponent 
-              machinery={machinery} 
+            <MapComponent
+              machinery={machinery}
               onMarkerClick={handleMarkerClick}
             />
 
@@ -164,13 +166,18 @@ export default function MapPage() {
                         </div>
                         <div className="mt-2 flex items-center gap-1">
                           <Star className="h-4 w-4 fill-primary text-primary" />
-                          <span className="text-sm font-medium">{item.rating}</span>
+                          <span className="text-sm font-medium">
+                            {item.rating}
+                          </span>
                         </div>
                         <div className="mt-3 border-t border-border pt-3">
                           <span className="text-lg font-bold text-primary">
                             {formatPrice(item.pricePerDay)}
                           </span>
-                          <span className="text-sm text-muted-foreground"> /dia</span>
+                          <span className="text-sm text-muted-foreground">
+                            {' '}
+                            /dia
+                          </span>
                         </div>
                       </CardContent>
                     </Card>
@@ -184,7 +191,10 @@ export default function MapPage() {
 
       {/* Selected Machinery Sheet */}
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-        <SheetContent side="bottom" className="h-auto max-h-[70vh] rounded-t-xl">
+        <SheetContent
+          side="bottom"
+          className="h-auto max-h-[70vh] rounded-t-xl"
+        >
           {selectedMachinery && (
             <>
               <SheetHeader className="text-left">
@@ -199,7 +209,8 @@ export default function MapPage() {
                   </div>
                   <div className="flex-1">
                     <p className="text-sm text-muted-foreground">
-                      {selectedMachinery.brand} {selectedMachinery.model} - {selectedMachinery.year}
+                      {selectedMachinery.brand} {selectedMachinery.model} -{' '}
+                      {selectedMachinery.year}
                     </p>
                     <div className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
                       <MapPin className="h-4 w-4" />
@@ -207,7 +218,9 @@ export default function MapPage() {
                     </div>
                     <div className="mt-1 flex items-center gap-1">
                       <Star className="h-4 w-4 fill-primary text-primary" />
-                      <span className="text-sm font-medium">{selectedMachinery.rating}</span>
+                      <span className="text-sm font-medium">
+                        {selectedMachinery.rating}
+                      </span>
                       <span className="text-sm text-muted-foreground">
                         ({selectedMachinery.reviewCount} resenas)
                       </span>
@@ -235,5 +248,5 @@ export default function MapPage() {
 
       <BottomNav />
     </div>
-  )
+  );
 }
