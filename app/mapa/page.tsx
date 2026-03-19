@@ -79,7 +79,7 @@ export default function MapPage() {
         <div className="container flex items-center justify-between gap-4 px-4 py-3">
           {/* Category Filter */}
           <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-            <SelectTrigger className="w-[180px]">
+            <SelectTrigger className="w-45">
               <SelectValue placeholder="Todas las categorias" />
             </SelectTrigger>
             <SelectContent>
@@ -126,7 +126,7 @@ export default function MapPage() {
             />
 
             {/* Results Count */}
-            <div className="absolute top-4 left-4 z-[1000]">
+            <div className="absolute top-4 left-4 z-1000">
               <Badge variant="secondary" className="bg-background shadow-md">
                 {machinery.length} maquinas disponibles
               </Badge>

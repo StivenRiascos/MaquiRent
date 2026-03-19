@@ -229,7 +229,7 @@ function CatalogContent() {
 
               {/* Sort - Desktop */}
               <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger className="hidden w-[180px] md:flex">
+                <SelectTrigger className="hidden w-45 md:flex">
                   <SelectValue placeholder="Ordenar por" />
                 </SelectTrigger>
                 <SelectContent>
@@ -288,7 +288,7 @@ function CatalogContent() {
                 </p>
                 {/* Sort - Mobile */}
                 <Select value={sortBy} onValueChange={setSortBy}>
-                  <SelectTrigger className="w-[150px] md:hidden">
+                  <SelectTrigger className="w-37.5 md:hidden">
                     <SelectValue placeholder="Ordenar" />
                   </SelectTrigger>
                   <SelectContent>
